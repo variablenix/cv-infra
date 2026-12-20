@@ -20,6 +20,35 @@ Anthony_Klein_Senior_Infrastructure_Engineer.pdf
 
 R2 public access is disabled. The Worker reads the object through its binding, so the PDF does not need to be exposed as a public R2 bucket. Requests to `/` receive the HTML wrapper; requests to `/view-pdf` receive the PDF with `Content-Type: application/pdf` and `Content-Disposition: inline`.
 
+## Check the existing production Worker
+
+This is not part of the static release workflow. **Do not deploy the sample
+configuration to update production.** The checked-in config targets
+`cv-delivery` and `cv-assets`, not the existing service described above.
+Run one block at a time from the reviewed checkout with Node.js 22+ and Wrangler.
+
+**1. Test the handler.**
+
+```sh
+node --test tests/worker.test.mjs
+```
+
+**2. Confirm the account and read the current deployment.**
+
+```sh
+wrangler whoami
+wrangler deployments status --name cv-infra
+```
+
+**3. Check the existing public response without modifying R2.**
+
+```sh
+curl -fsSIL https://cv.aklein.pro/
+curl -fsSIL https://cv.aklein.pro/view-pdf
+```
+
+**4. Stop before publishing** unless you have the approved production configuration for the existing Worker, routes, compatibility date and R2 binding. The following quick deploy creates a separate copy. For a PDF-only update use the existing object, not a new Worker.
+
 ## Quick deploy
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/variablenix/cv-infra)
